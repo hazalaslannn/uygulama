@@ -1,0 +1,325 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Text;
+using System.Windows.Forms;
+
+namespace Flappy_Bird
+{
+    public partial class Form2 : Form
+    {
+        public Form2()
+        {
+            InitializeComponent();
+        }
+
+        //Tanımlamalar
+
+        int i = 0;
+        int a = 0;
+        int b = 0;
+        int c = 0;
+        int skor = 0;
+        int hiz = 10;
+        int bitisKontrol = 0;
+        string mod = "Kolay";
+
+        bool artis = false;
+        bool ters = false;
+        bool baslangic = false;
+
+        List<PictureBox> pb_bilgi = new List<PictureBox>();//yeni  oluşturulan pictureboxların depolandığı liste
+
+        private void Form2_Load(object sender, EventArgs e)  // İlk başta yapılması gereken ayarlamalar
+        {
+            bulut_olustur();
+
+            if (baslangic == false)
+            {
+                Random rastgele = new Random();
+                int sayi = rastgele.Next(150, this.Size.Height - 250);
+                dikdortgen_uret_alt(this.Size.Width, sayi);
+                dikdortgen_uret(this.Size.Width, sayi);
+                baslangic = true;
+            }
+
+            timer1.Enabled = true;
+            timer2.Enabled = true;
+            timer3.Enabled = true;
+
+            panel1.BringToFront();
+            label1.BringToFront();
+            label2.BringToFront();
+            label3.BringToFront();
+            panel1.Location = new Point(this.Size.Width / 2 - 80, this.Size.Height / 2 - 50);
+
+            karakter.Left = this.Size.Width / 2;//genişlik
+            karakter.Top = this.Size.Height / 2;
+            karakter.Image = Properties.Resources.giphy;//kaynaklar kısmındaki karakterin adı
+            karakter.Width = 70;
+            karakter.Height = 70;
+            karakter.SizeMode = PictureBoxSizeMode.StretchImage;
+            karakter.BackColor = Color.Transparent;//arka plan resmini şeffaf yapma
+            this.Controls.Add(karakter);//karakteri forma ekleme
+            timer1.Enabled = true;
+            timer3.Enabled = true;
+        }
+
+        private void bulut_olustur()  // Bulutları oluşturma kodu
+        {
+            int h = 30;
+            for (int k = 0; k <= 20; k++)
+            {
+                PictureBox bulut = new PictureBox();
+                bulut.Size = new Size(90, 75);
+                bulut.Top = 40;
+                bulut.Left = h;
+                bulut.Image = Properties.Resources.bulut1;
+                bulut.SizeMode = PictureBoxSizeMode.StretchImage;
+                bulut.BackColor = Color.Transparent;
+                this.Controls.Add(bulut);
+                bulut.SendToBack();
+                h += 120;
+            }
+        }
+
+        private void dikdortgen_uret(int x, int y)  // Üstteki boruyu oluşturma kodu
+        {
+            i++; 
+            PictureBox pb = new PictureBox(); //kodla nesne oluşturma
+            pb.Name = "pb" + i;
+            pb.SetBounds(x, 0, 100, y);
+            pb.SendToBack();
+            pb.Image = Properties.Resources.toptube;
+            pb.SizeMode = PictureBoxSizeMode.StretchImage;
+            pb.BackColor = Color.Transparent;
+            this.Controls.Add(pb);
+            pb.BringToFront();//o nesneyi en ön plana alma işlemi
+            pb_bilgi.Add(pb);
+        }
+
+        private void dikdortgen_uret_alt(int x, int y)  // Alttaki boruyu oluşturma kodu
+        {
+            i++;
+            PictureBox pb = new PictureBox();
+            pb.Name = "pb" + i;
+            pb.SetBounds(x, y + 200, 100, this.Size.Height);
+            pb.SendToBack();
+            pb.Image = Properties.Resources.bottomtube;
+            pb.SizeMode = PictureBoxSizeMode.StretchImage;
+            pb.BackColor = Color.Transparent;
+            this.Controls.Add(pb);
+
+            pb_bilgi.Add(pb);
+        }
+
+        private void game_over()  // Bitiş ekranı yazısı
+        {
+            timer1.Enabled = false;
+            timer2.Enabled = false;
+            timer3.Enabled = false;
+
+            label1.Left = (this.Size.Width - label2.Size.Width) / 2 - 50;
+            label1.Top = this.Size.Height / 2;
+            label1.Visible = true;
+            label1.Text = "Kaybettin";
+
+            label2.Left = this.Size.Width / 2 - 50;
+            label2.Top = this.Size.Height / 2 + label2.Height;
+            label2.Visible = true;
+            label2.Text = "  Skor : " + skor;
+
+            bitisKontrol = 1;
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)  // Karakter borulara değiyor mu, kontrol etme
+        {
+            foreach (var item in pb_bilgi)
+            {
+                item.Left -= hiz;// boruların sola doğru gitme hızını ayarlama
+            }
+            if (ters == true)
+            {
+                if (ters == true)
+                {
+                    if (karakter.Left < pb_bilgi[c].Right && karakter.Right > pb_bilgi[c].Left)//karakterin solu borunun sağından küçükse ve karakterin sağı borunun solundan büyükse
+                    {
+                        if (karakter.Top < pb_bilgi[c].Bottom - 5)//karakterin üst kısmı  borunun alt kısmına değdiğinde oyun biter
+                        {
+                            game_over();
+                        }
+                        else if (karakter.Bottom > pb_bilgi[c + 1].Top + 5)//karakterin altı borunun üstüne değdiğinde oyun biter
+                        {
+                            game_over();
+                        }
+                        else if (karakter.Top > pb_bilgi[c].Bottom && karakter.Bottom < pb_bilgi[c + 1].Top)//oyun bitmediğinde kısaca(borular değmediğinde)
+                        {
+                            artis = true;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (karakter.Right > pb_bilgi[c].Left && karakter.Left < pb_bilgi[c].Right)//karakterin sağı borunun solundan büyükse ve karakterin solu borunun sağından küçükse
+                {
+                    if (karakter.Bottom > pb_bilgi[c].Top + 5)//karakterin alt kısmı borunun üst kısmına değdiğinde oyun biter
+                    {
+                        game_over();
+                    }
+                    else if (karakter.Top < pb_bilgi[c + 1].Bottom - 5) //karakterin üst kısmı  borunun alt kısmına değdiğinde oyun biter
+                    {
+                        game_over();
+                    }
+                    else if (karakter.Bottom < pb_bilgi[c].Top && karakter.Top > pb_bilgi[c + 1].Bottom)//borular değmediğinde oyun devam eder
+                    {
+                        artis = true;
+                    }
+                }
+
+            }
+            if (artis == true)//başlangıç
+            {
+                if (karakter.Left > pb_bilgi[c].Right)//karakterin sol kısmının x'i borunun sağ kısmının x'inden büyükse yani boruyu geçmişse;
+                {
+                    c++;//iki tane borunun olması
+                    c++;
+                    skor++;//skoru 1 arttır.
+                    artis = false;
+                    ters = true;
+                }
+            }
+        }
+
+        private void timer2_Tick(object sender, EventArgs e)  // Boruların oluşturulma kodları //5.5 saniyede boru oluşturuyor
+        {
+            Random rastgele = new Random();
+            int sayi = rastgele.Next(150, this.Size.Height - 250); //150 ile formun büyüklüğünün 250 eksisi
+            dikdortgen_uret(this.Size.Width, sayi);//width(genişlik)formun sizesinin değeri kadar
+            dikdortgen_uret_alt(this.Size.Width, sayi);
+        }
+
+        private void timer3_Tick(object sender, EventArgs e)    // Karakterin kendi kendine hareket etmesi 1 salisede oluşuyor
+        {
+            a++;
+            if (a < 5)
+            {
+                karakter.Top += 0;
+            }
+            else if (a <= 15)
+            {
+                karakter.Top += 1;
+            }
+            else if (a > 15 && a < 20)
+            {
+                karakter.Top += 5;
+            }
+            else if (a >= 20)
+            {
+                karakter.Top += 10;
+            }
+            if (a > 20)
+            {
+                b = 0;
+            }
+
+            if (karakter.Bottom >= this.Size.Height + 10)
+            {
+                game_over();
+            }
+            if (karakter.Top <= 0)
+            {
+                karakter.Top = 0;
+            }
+        }
+
+        private void Form2_KeyDown(object sender, KeyEventArgs e)  // Karakteri hareket ettirme
+        {
+            if (bitisKontrol == 0)
+            {
+                if (e.KeyCode == Keys.Space)
+                {
+                    b++;
+                    if (b <= 2)
+                    {
+                        karakter.Top -= 45;
+                    }
+                    else if (b > 2 && b < 5)
+                    {
+                        karakter.Top -= 60;
+                    }
+                    else if (b >= 5)
+                    {
+                        karakter.Top -= 100;
+                    }
+
+                    a = 0;
+                }
+                if (e.KeyCode == Keys.Escape)//ana menüye gelmek için
+                {
+                    Form1 frm1 = new Form1();
+                    timer1.Enabled = false;
+                    timer2.Enabled = false;
+                    timer3.Enabled = false;
+                    this.Close();
+                    frm1.Show();
+                }
+            }
+            else
+            {
+                if (e.KeyCode == Keys.Escape)
+                {
+                    Form1 frm1 = new Form1();
+                    timer1.Enabled = false;
+                    timer2.Enabled = false;
+                    timer3.Enabled = false;
+                    this.Close();
+                    frm1.Show();
+                }
+            }
+        }
+
+        private void timer4_Tick(object sender, EventArgs e)  // Level kontrol etme kodları
+        {
+            if(mod == "Kolay")
+            {
+                if(skor == 30)
+                {
+                    hiz = 15;
+                    mod = "Orta";
+                }
+            }
+
+            if(mod == "Orta")
+            {
+                if(skor == 50)
+                {
+                    hiz = 15;
+                    timer2.Interval = 4000;//daha hızlı borular , daha yakın
+                    mod = "Zor";
+                }
+            }
+            
+            if(mod == "Zor")
+            {
+                if(skor == 60)
+                {
+                    hiz = 15;
+
+                    timer1.Enabled = false;
+                    timer2.Enabled = false;
+                    timer3.Enabled = false;
+
+                    panel1.Visible = true;
+                }
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)  // Oyunu bitirme kodu
+        {
+            Application.Exit();
+        }
+    }
+}
